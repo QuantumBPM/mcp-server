@@ -35,7 +35,7 @@ The script prints the `claude mcp add` line with the path it installed to.
 
 The server is also listed in the
 [MCP Registry](https://registry.modelcontextprotocol.io) as
-`com.quantumbpm/quantumbpm-mcp`.
+`com.quantumbpm/dmn-feel-bpmn`.
 
 ## Tools
 
