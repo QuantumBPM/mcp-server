@@ -12,7 +12,7 @@
   "repository": "https://github.com/QuantumBPM/mcp-server",
   "license": "MIT",
   "keywords": ["bpmn", "dmn", "feel", "decision-tables", "business-rules", "workflow", "process-automation", "quantumbpm"],
-  "icon": "./logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://quantumbpm.com/docs",
   "supportUrl": "https://github.com/QuantumBPM/mcp-server/issues",
   "privacyPolicyUrl": "https://quantumbpm.com/docs/legal/privacy",

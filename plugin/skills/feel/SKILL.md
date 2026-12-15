@@ -20,20 +20,21 @@ its BPMN processes. Everything below was checked against that engine.
    arithmetic surprise people.
 2. **Give the user a link to play with.** For any snippet worth more than a
    glance, build a FEEL playground link with sample variables, so the user can
-   open it, see each result and change the inputs:
+   open it, see each result and change the inputs. The link is
+   `https://feel-playground.quantumbpm.com/?data=` followed by a JSON object
+   with two strings, base64-encoded and then URL-encoded:
+   - `expression`: the entries, separated by a blank line. Each entry shows
+     its own result, so one expression may span lines but never holds a blank
+     line. A trailing `// comment` with the expected result helps the reader.
+   - `environment`: the sample variables as JSON text, which the playground
+     shows in its variables panel, such as `{"birthDate": "1990-05-15"}`.
 
-   ```bash
-   python3 ${CLAUDE_SKILL_DIR}/scripts/playground_link.py \
-     'years and months duration(date(birthDate), today()).years' \
-     'if age >= 18 then "adult" else "minor"' \
-     --vars '{"birthDate": "1990-05-15", "age": 36}'
-   ```
-
-   Each expression argument becomes its own entry with its own result. One
-   expression may span lines, but a blank line inside it splits it. A trailing
-   `// comment` with the expected result helps the reader. In chat, the script
-   sits at `scripts/playground_link.py` in this skill's folder. If you can't run
-   it, give the snippet and https://feel-playground.quantumbpm.com/ instead.
+   Build it by running code, not by hand: the page decodes with `atob` and
+   quietly opens its own sample when the data doesn't decode. Escape every
+   non-ASCII character as `\uXXXX` in the JSON (`atob` garbles UTF-8), and
+   URL-encode the base64, whose `+` would otherwise read as a space. If you
+   can't run code, give the snippet and https://feel-playground.quantumbpm.com/
+   instead.
 3. **Look up, don't recall.** Built-in names contain spaces and their
    parameters have exact names. Check `references/builtins.md` (or
    `feel_builtins`) before using a function you haven't used recently.

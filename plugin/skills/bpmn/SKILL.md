@@ -21,8 +21,7 @@ path a deployment takes.
 1. **Read the field table first.** `bpmn_examples` with `fields` lists every
    attribute the engine evaluates and whether it needs the leading `=`.
    `bpmn_examples` with an element name (`ioMapping`, `boundaryEvent`,
-   `multiInstance`, `correlationKey`, ...) returns a verified model; the same
-   models are in `references/examples/`.
+   `multiInstance`, `correlationKey`, ...) returns a verified model.
 2. **Validate after every edit.** `bpmn_validate` checks structure, references
    and FEEL syntax, which is what a deploy checks. A clean result does not mean
    the expressions resolve at runtime.
@@ -239,6 +238,3 @@ which extensions had no counterpart.
   the global definitions, the full field table, and what is not supported.
 - `references/diagram.md`: BPMNDI shapes, edges and a left-to-right layout
   recipe, with a complete example.
-- `references/examples/`: verified processes (io mapping, boundary timer,
-  boundary error, message correlation, business rule task with its DMN, multi
-  instance, call activity, user task).

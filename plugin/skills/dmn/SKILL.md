@@ -18,7 +18,7 @@ the same engine a deployment runs, so their answer is the production answer.
 1. **Look before writing.** Call `dmn_examples` for any element you haven't
    written recently (`context`, `invocation`, `relation`, `for`, `filter`,
    `itemDefinition`, ...) and `dmn_examples` with `positions` for where each
-   kind of logic may appear. The same models are in `references/examples/`.
+   kind of logic may appear.
 2. **Validate after every edit.** `dmn_validate` (a `model` path, or inline
    `xml`) reports structure and its findings: a literal expression doing a
    boxed element's job, logic repeated across decisions, a missing hit policy,
@@ -206,4 +206,3 @@ output. A test that copies today's answer proves nothing.
   each element may appear.
 - `references/decision-tables.md`: decision table XML, every hit policy's
   attribute value, unary tests, and a completeness checklist.
-- `references/examples/`: complete, validated models for each kind of logic.

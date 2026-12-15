@@ -1,8 +1,8 @@
 # BPMN element reference for QuantumBPM
 
 Exact XML shapes the QuantumBPM engine runs. Every snippet was checked inside a complete process
-with `bpmn_validate`, and the behaviour described next to it with `bpmn_dry_run`. Runnable whole
-processes are in `examples/`. Validate and dry run your own model after copying a snippet.
+with `bpmn_validate`, and the behaviour described next to it with `bpmn_dry_run`. `bpmn_examples`
+returns runnable whole processes. Validate and dry run your own model after copying a snippet.
 
 ## Contents
 
@@ -215,8 +215,8 @@ Message, signal and conditional boundaries take the same definitions as the catc
 - The trigger payload (message variables, `errorCode`) lands in the enclosing scope even when the
   boundary has an output mapping: a dry run put both `address` and the mapped `newAddress` in the
   root. Choose payload names that cannot clobber process variables.
-- `examples/boundary_timer.bpmn` fires `remind` at 1h, 2h and 3h, and `deadline` cancels the
-  review at 24h.
+- The `boundary-timer` example from `bpmn_examples` fires `remind` at 1h, 2h and 3h, and
+  `deadline` cancels the review at 24h.
 - Mistake: a reminder timer without `cancelActivity="false"`, which cancels the task.
 
 ## Service task
@@ -295,7 +295,8 @@ Message, signal and conditional boundaries take the same definitions as the catc
 - `resultVariable` is required. The latest version runs unless `bindingType="version"` and
   `version="3"` pin one. `bindingType="versionTag"`, `bindingType="deployment"` or a
   `taskDefinition` is a deploy error.
-- A dry run needs `decisions` (`examples/business_rule_task.bpmn` and its `.dmn`).
+- A dry run needs `decisions` (the `business-rule-task` example from `bpmn_examples` comes with
+  its `.dmn`).
 - Mistake: input targets that differ from the DMN input names, so the decision sees nulls.
 
 ## Send, receive, manual and generic tasks

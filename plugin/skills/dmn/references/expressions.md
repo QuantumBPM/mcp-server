@@ -1,7 +1,7 @@
 # DMN XML reference: model elements and expressions
 
 Exact XML shapes the QuantumBPM engine runs. Every snippet was checked inside a complete model with
-`dmn_validate` and evaluated with `dmn_test`. Runnable whole models are in `examples/*.dmn`. Decision
+`dmn_validate` and evaluated with `dmn_test`. `dmn_examples` returns runnable whole models. Decision
 tables have their own file: `decision-tables.md`.
 
 ## Contents
@@ -135,7 +135,7 @@ In every decision that calls it, after its informationRequirements:
 - `encapsulatedLogic` is the function: its `formalParameter`s, then one body. The `variable` typeRef
   is the return type. The body may be a literalExpression, decisionTable, context or
   functionDefinition; put a `for`, `filter`, `conditional` and so on inside a context entry
-  (`examples/bkm_invocation.dmn` has a decision table body).
+  (the `businessKnowledgeModel` example from `dmn_examples` has a decision table body).
 - Call it with an [invocation](#invocation), or in FEEL: `discountFor(amount: total, percent: 5)` or
   positionally `discountFor(total, 5)`.
 - Mistake: no `knowledgeRequirement`. It still evaluates, but `dmn_validate` warns and the DRG hides
@@ -274,7 +274,8 @@ result entry: the context returns its value instead of the map.
 
 - The first child names the callee: a BKM, a decision service, or `importName.bkmName`. Each binding
   is a `<parameter name>` plus one expression (any of the twelve).
-- Use: calling a BKM or service with named arguments; `examples/nested.dmn` nests it in a for.
+- Use: calling a BKM or service with named arguments; the `nested` example from `dmn_examples`
+  nests it in a for.
 - Mistake: a `parameter name` that is not a `formalParameter` of the callee. `dmn_validate` reports
   it and evaluation fails (`unknown parameter 'value' in invocation of 'feeFor'`). A parameter with
   no binding is passed as null (warning).
@@ -365,7 +366,8 @@ Most often a context entry, called by a later entry:
 ```
 
 - Returns a list, one `return` value per element (`[6, 1000]`); type the decision `isCollection`.
-  `return` can be a context to build a record per element (`examples/nested.dmn`).
+  `return` can be a context to build a record per element (the `nested` example from
+  `dmn_examples`).
 - Mistake: referring to the element as `item`. Only the name in `iteratorVariable` is bound
   (`unknown identifier item`).
 
