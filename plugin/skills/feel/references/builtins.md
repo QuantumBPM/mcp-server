@@ -34,7 +34,7 @@ Positions are 1-based and a negative position counts from the end. `replace`, `s
 - `substring after(string, match): string`: `""` when `match` does not occur.
   `substring after("ada@example.com", "@")` -> `"example.com"`; `substring after("foobar", "xyz")` -> `""`
 - `replace(input, pattern, replacement, flags?): string`: replaces every match, `$1`, `$2` insert groups. Flags: `i` ignore case, `s` dot matches newline, `m` `^`/`$` at line breaks, `x` ignore whitespace in the pattern. A pattern that matches `""` is an error.
-  `replace("2026-10-24", "(\d+)-(\d+)-(\d+)", "$3.$2.$1")` -> `"24.10.2026"`; `replace("Abc", "a", "x", "i")` -> `"xbc"`; `replace("a.b.c", "\.", "-")` -> `"a-b-c"`; `replace("abc", "", "x")` -> error
+  `replace("Doe, Jane", "(\w+), (\w+)", "$2 $1")` -> `"Jane Doe"`; `replace("Abc", "a", "x", "i")` -> `"xbc"`; `replace("a.b.c", "\.", "-")` -> `"a-b-c"`; `replace("abc", "", "x")` -> error
 - `contains(string, match): boolean`: strings only, use `list contains` for lists. Every string contains `""`.
   `contains("foobar", "ob")` -> `true`; `contains("foobar", "OB")` -> `false`
 - `starts with(string, match): boolean`
@@ -158,7 +158,7 @@ Positions are 1-based, a negative position counts from the end, and a position o
 Typed values. `@"2026-10-24"` is a literal for `date("2026-10-24")`, and parts are properties (`date("2026-10-24").year` -> `2026`). Arithmetic and string inputs: see [Easy to get wrong](#easy-to-get-wrong).
 
 - `date(from): date` or `date(year, month, day): date`: from a `YYYY-MM-DD` string or a date and time. No other string format; a day that does not exist is an error.
-  `date(2026, 10, 24)` -> `date("2026-10-24")`; `date(date and time("2026-10-24T10:30:00"))` -> `date("2026-10-24")`; `date(replace("24.10.2026", "(\d+)\.(\d+)\.(\d+)", "$3-$2-$1"))` -> `date("2026-10-24")`; `date("2026-02-30")` -> error
+  `date(2026, 10, 24)` -> `date("2026-10-24")`; `date(date and time("2026-10-24T10:30:00"))` -> `date("2026-10-24")`; `date(string join(reverse(split("24.10.2026", "\.")), "-"))` -> `date("2026-10-24")`; `date("2026-02-30")` -> error
 - `time(from): time` or `time(hour, minute, second, offset?): time`: `offset` is a duration. A string may carry an offset or a zone name.
   `time(10, 30, 0, duration("PT2H"))` -> `time("10:30:00+02:00")`; `time("10:30:00@Europe/Bratislava")` -> `time("10:30:00@Europe/Bratislava")`; `time("25:00:00")` -> error
 - `date and time(from): date and time` or `date and time(date, time): date and time`: a date-only string gives midnight.
