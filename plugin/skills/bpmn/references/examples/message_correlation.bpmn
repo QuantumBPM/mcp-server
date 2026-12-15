@@ -3,7 +3,7 @@
   <!-- A message reaches one waiting instance out of thousands by correlation,
        never by instance id. The subscription's correlationKey is a FEEL
        expression over the waiting instance's own variables. The publisher
-       sends the value it computes to. -->
+       sends the value it resolves to as correlationKeys, "A-1" here. -->
   <bpmn:message id="msg_payment" name="paymentReceived">
     <bpmn:extensionElements>
       <!-- A FEEL expression, marked with "=". orderId here is a process
