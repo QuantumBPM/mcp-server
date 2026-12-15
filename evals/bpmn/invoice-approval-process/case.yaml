@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: invoice-approval-process
+expected_outcome: |
+  invoice-approval.bpmn deploys on QuantumBPM (bpmn_validate reports no errors) and behaves as asked
+  in a dry run: under 1000 skips the approval and posts to the ERP, the approval task is assigned to
+  the expression invoice.approverId (with the leading "="), a non-interrupting 3 day timer runs the
+  send-reminder worker while the task stays open, an interrupting 7 day timer moves the work to a
+  finance group task, rejected invoices end without posting, and a DUPLICATE BPMN error from erp-post
+  leads to a "Review duplicate" task for finance. Service tasks carry io mappings, and the answer
+  states each worker's inputs and outputs.

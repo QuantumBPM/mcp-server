@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_multi_instance" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- One instance per element of a collection, collected back into another.
+       isSequential="false" runs them at once; true runs them one after the
+       next, which is what a rate limited worker needs. -->
+  <bpmn:process id="score-applicants" name="Score Applicants" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="score" />
+
+    <bpmn:serviceTask id="score" name="Score Applicant">
+      <bpmn:extensionElements>
+        <quantum:taskDefinition type="score-applicant" />
+        <!-- inputElement is the per-instance variable the body reads, and the
+             output has to lift the worker's result into that instance scope,
+             because outputElement is evaluated there. -->
+        <quantum:ioMapping>
+          <quantum:input source="=applicant.id" target="applicantId" />
+          <quantum:output source="=result.score" target="score" />
+        </quantum:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_scored</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="false">
+        <bpmn:extensionElements>
+          <!-- inputCollection and outputElement are FEEL, marked with "=".
+               inputCollection reads the process scope, outputElement reads one
+               instance's scope. inputElement and outputCollection are names. -->
+          <quantum:loopCharacteristics inputCollection="=applicants" inputElement="applicant" outputCollection="scores" outputElement="=score" />
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f_scored" sourceRef="score" targetRef="scored_end" />
+
+    <bpmn:endEvent id="scored_end" name="Scored">
+      <bpmn:incoming>f_scored</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

@@ -10,7 +10,8 @@ The engine passes 3422 of the 3437 tests of the
 It runs on your machine as a single binary, needs no account, and makes no
 network calls unless you connect it to a deployment.
 
-This repository holds the release bundles. The documentation is at
+This repository holds the release bundles and a Claude plugin with skills for
+BPMN, DMN and FEEL. The documentation is at
 [quantumbpm.com/docs/sdks/mcp-server](https://quantumbpm.com/docs/sdks/mcp-server).
 
 ## Install
@@ -36,6 +37,26 @@ The script prints the `claude mcp add` line with the path it installed to.
 The server is also listed in the
 [MCP Registry](https://registry.modelcontextprotocol.io) as
 `com.quantumbpm/dmn-feel-bpmn`.
+
+## Claude plugin
+
+The `plugin/` folder holds three skills, `quantumbpm:bpmn`, `quantumbpm:dmn`
+and `quantumbpm:feel`. They teach Claude to model BPMN processes, DMN decisions
+and FEEL expressions for the QuantumBPM engine, and to check what it writes
+with this server before handing it over: models are validated, decisions
+tested and processes dry run. Every FEEL snippet comes with a link that opens
+it in the [FEEL playground](https://feel-playground.quantumbpm.com/).
+
+Install the server as above, then add the plugin in Claude Code:
+
+```
+/plugin marketplace add QuantumBPM/mcp-server
+/plugin install quantumbpm@quantumbpm
+```
+
+Without the server the skills still write the models and their test
+scenarios, and say that they are unverified. The plugin's test cases are in
+`evals/`, for `claude plugin eval`.
 
 ## Tools
 

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_call_activity" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- The child runs as its own instance with its own scope. The parent keeps
+       control of what crosses in either direction, which is the reason to call
+       a process rather than inline it. -->
+  <bpmn:process id="onboard-customer" name="Onboard Customer" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="kyc" />
+
+    <bpmn:callActivity id="kyc" name="Run KYC">
+      <bpmn:extensionElements>
+        <!-- processId is the child's process id, not a file name. With
+             propagateAllChildVariables="false" only the output mapping below
+             crosses back, so the child cannot quietly overwrite the parent. -->
+        <quantum:calledElement processId="kyc-check" propagateAllChildVariables="false" />
+        <quantum:ioMapping>
+          <quantum:input source="=customer.id" target="subjectId" />
+          <quantum:output source="=verdict" target="kycVerdict" />
+        </quantum:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_checked</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="f_checked" sourceRef="kyc" targetRef="route" />
+
+    <bpmn:exclusiveGateway id="route" name="Cleared?" default="f_manual">
+      <bpmn:incoming>f_checked</bpmn:incoming>
+      <bpmn:outgoing>f_cleared</bpmn:outgoing>
+      <bpmn:outgoing>f_manual</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:sequenceFlow id="f_cleared" sourceRef="route" targetRef="opened_end">
+      <bpmn:conditionExpression>=kycVerdict = "clear"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="opened_end" name="Account Opened">
+      <bpmn:incoming>f_cleared</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="f_manual" sourceRef="route" targetRef="manual_end" />
+    <bpmn:endEvent id="manual_end" name="Manual Review">
+      <bpmn:incoming>f_manual</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

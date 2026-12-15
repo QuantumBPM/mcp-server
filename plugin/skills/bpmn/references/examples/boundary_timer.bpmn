@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_boundary_timer" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- Two timers on one task. cancelActivity is the whole difference: the
+       reminder fires beside the task and leaves it running, the deadline
+       cancels it and takes its own path out. -->
+  <bpmn:process id="review-with-sla" name="Review With SLA" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="review" />
+
+    <bpmn:userTask id="review" name="Review Claim">
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_reviewed</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="f_reviewed" sourceRef="review" targetRef="reviewed_end" />
+    <bpmn:endEvent id="reviewed_end" name="Reviewed">
+      <bpmn:incoming>f_reviewed</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Non-interrupting, so it must be: a cyclic timer boundary that cancels
+         its activity is rejected. R3/PT1H fires three times, an hour apart. -->
+    <bpmn:boundaryEvent id="remind" name="Remind" cancelActivity="false" attachedToRef="review">
+      <bpmn:outgoing>f_remind</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeCycle>R3/PT1H</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="f_remind" sourceRef="remind" targetRef="send_reminder" />
+    <bpmn:serviceTask id="send_reminder" name="Send Reminder">
+      <bpmn:extensionElements>
+        <quantum:taskDefinition type="send-reminder" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_remind</bpmn:incoming>
+      <bpmn:outgoing>f_reminded</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f_reminded" sourceRef="send_reminder" targetRef="reminded_end" />
+    <bpmn:endEvent id="reminded_end" name="Reminded">
+      <bpmn:incoming>f_reminded</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- Interrupting: the task is canceled and only this path continues. -->
+    <bpmn:boundaryEvent id="deadline" name="Deadline" cancelActivity="true" attachedToRef="review">
+      <bpmn:outgoing>f_deadline</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="f_deadline" sourceRef="deadline" targetRef="escalated_end" />
+    <bpmn:endEvent id="escalated_end" name="Escalated">
+      <bpmn:incoming>f_deadline</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

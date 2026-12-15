@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             id="example_nested"
+             name="Patient Analysis"
+             namespace="https://quantumbpm.com/examples/nested">
+  <itemDefinition id="tPatient" name="tPatient">
+    <itemComponent id="tPatient_id" name="id"><typeRef>string</typeRef></itemComponent>
+    <itemComponent id="tPatient_age" name="age"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tPatient_daysSinceVisit" name="daysSinceVisit"><typeRef>number</typeRef></itemComponent>
+  </itemDefinition>
+  <itemDefinition id="tPatients" name="tPatients" isCollection="true">
+    <typeRef>tPatient</typeRef>
+  </itemDefinition>
+  <itemDefinition id="tResult" name="tResult">
+    <itemComponent id="tResult_id" name="id"><typeRef>string</typeRef></itemComponent>
+    <itemComponent id="tResult_adolescent" name="adolescent"><typeRef>boolean</typeRef></itemComponent>
+    <itemComponent id="tResult_risk" name="risk"><typeRef>string</typeRef></itemComponent>
+  </itemDefinition>
+  <itemDefinition id="tResults" name="tResults" isCollection="true">
+    <typeRef>tResult</typeRef>
+  </itemDefinition>
+
+  <inputData id="in_patients" name="patients">
+    <variable id="var_patients" name="patients" typeRef="tPatients"/>
+  </inputData>
+
+  <decision id="d_analysis" name="PatientAnalysis">
+    <variable id="var_analysis" name="PatientAnalysis" typeRef="tResults"/>
+    <informationRequirement id="ir_patients">
+      <requiredInput href="#in_patients"/>
+    </informationRequirement>
+    <knowledgeRequirement id="kr_adolescent">
+      <requiredKnowledge href="#bkm_adolescent"/>
+    </knowledgeRequirement>
+    <knowledgeRequirement id="kr_risk">
+      <requiredKnowledge href="#bkm_risk"/>
+    </knowledgeRequirement>
+    <for id="for_patients" iteratorVariable="patient">
+      <in>
+        <literalExpression id="le_patients"><text>patients</text></literalExpression>
+      </in>
+      <return>
+        <context id="ctx_result">
+          <contextEntry>
+            <variable id="ce_id" name="id" typeRef="string"/>
+            <literalExpression id="le_id"><text>patient.id</text></literalExpression>
+          </contextEntry>
+          <contextEntry>
+            <variable id="ce_adolescent" name="adolescent" typeRef="boolean"/>
+            <invocation id="inv_adolescent">
+              <literalExpression id="le_call_adolescent"><text>isAdolescent</text></literalExpression>
+              <binding>
+                <parameter id="p_age" name="age"/>
+                <literalExpression id="le_bind_age"><text>patient.age</text></literalExpression>
+              </binding>
+            </invocation>
+          </contextEntry>
+          <contextEntry>
+            <variable id="ce_risk" name="risk" typeRef="string"/>
+            <invocation id="inv_risk">
+              <literalExpression id="le_call_risk"><text>riskFor</text></literalExpression>
+              <binding>
+                <parameter id="p_days" name="days"/>
+                <literalExpression id="le_bind_days"><text>patient.daysSinceVisit</text></literalExpression>
+              </binding>
+            </invocation>
+          </contextEntry>
+        </context>
+      </return>
+    </for>
+  </decision>
+
+  <businessKnowledgeModel id="bkm_adolescent" name="isAdolescent">
+    <variable id="var_adolescent" name="isAdolescent" typeRef="boolean"/>
+    <encapsulatedLogic>
+      <formalParameter id="fp_age" name="age" typeRef="number"/>
+      <literalExpression id="le_adolescent"><text>age &gt;= 13 and age &lt; 20</text></literalExpression>
+    </encapsulatedLogic>
+  </businessKnowledgeModel>
+
+  <businessKnowledgeModel id="bkm_risk" name="riskFor">
+    <variable id="var_risk" name="riskFor" typeRef="string"/>
+    <encapsulatedLogic>
+      <formalParameter id="fp_days" name="days" typeRef="number"/>
+      <decisionTable id="dt_risk" hitPolicy="FIRST">
+        <input id="i_days">
+          <inputExpression id="ie_days" typeRef="number">
+            <text>days</text>
+          </inputExpression>
+        </input>
+        <output id="o_risk" typeRef="string"/>
+        <rule id="r_high">
+          <inputEntry id="ie_high"><text>&lt;= 7</text></inputEntry>
+          <outputEntry id="oe_high"><text>"HIGH"</text></outputEntry>
+        </rule>
+        <rule id="r_medium">
+          <inputEntry id="ie_medium"><text>&lt;= 30</text></inputEntry>
+          <outputEntry id="oe_medium"><text>"MEDIUM"</text></outputEntry>
+        </rule>
+        <rule id="r_low">
+          <inputEntry id="ie_low"><text>-</text></inputEntry>
+          <outputEntry id="oe_low"><text>"LOW"</text></outputEntry>
+        </rule>
+      </decisionTable>
+    </encapsulatedLogic>
+  </businessKnowledgeModel>
+</definitions>

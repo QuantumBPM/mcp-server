@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             id="example_item_definition"
+             name="Applicant Typing"
+             namespace="https://quantumbpm.com/examples/item-definition">
+  <itemDefinition id="tAddress" name="tAddress">
+    <itemComponent id="tAddress_city" name="city"><typeRef>string</typeRef></itemComponent>
+    <itemComponent id="tAddress_country" name="country"><typeRef>string</typeRef></itemComponent>
+  </itemDefinition>
+  <itemDefinition id="tApplicant" name="tApplicant">
+    <itemComponent id="tApplicant_name" name="name"><typeRef>string</typeRef></itemComponent>
+    <itemComponent id="tApplicant_age" name="age"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tApplicant_income" name="income"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tApplicant_address" name="address"><typeRef>tAddress</typeRef></itemComponent>
+  </itemDefinition>
+
+  <inputData id="in_applicant" name="applicant">
+    <variable id="var_applicant" name="applicant" typeRef="tApplicant"/>
+  </inputData>
+
+  <decision id="d_eligible" name="Eligible">
+    <variable id="var_eligible" name="Eligible" typeRef="boolean"/>
+    <informationRequirement id="ir_applicant">
+      <requiredInput href="#in_applicant"/>
+    </informationRequirement>
+    <literalExpression id="le_eligible">
+      <text>applicant.age &gt;= 18 and applicant.income &gt; 20000 and applicant.address.country = "CZ"</text>
+    </literalExpression>
+  </decision>
+</definitions>

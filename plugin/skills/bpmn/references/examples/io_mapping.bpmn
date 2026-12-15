@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_io_mapping" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- The quantum namespace URI is exactly the one on <definitions> above.
+       Every engine specific attribute hangs off it, inside <extensionElements>
+       on the element it configures. -->
+  <bpmn:process id="charge-order" name="Charge Order" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="charge" />
+
+    <bpmn:serviceTask id="charge" name="Charge Card">
+      <bpmn:extensionElements>
+        <!-- A leading "=" marks FEEL, and a value without it is a literal.
+             Here type is the worker's task type as written. -->
+        <quantum:taskDefinition type="charge-card" retries="3" />
+        <!-- Every source is a FEEL expression with its "=". An input is
+             evaluated against the process scope and handed to the worker under
+             its target name. An output reads the worker's result and writes
+             that one name back into the process. -->
+        <quantum:ioMapping>
+          <quantum:input source="=order.total * 100" target="amountInCents" />
+          <quantum:input source="=customer.cardToken" target="token" />
+          <quantum:output source="=receipt.id" target="receiptId" />
+        </quantum:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_charged</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f_charged" sourceRef="charge" targetRef="charged_end" />
+
+    <bpmn:endEvent id="charged_end" name="Charged">
+      <bpmn:incoming>f_charged</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

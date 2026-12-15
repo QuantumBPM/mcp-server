@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_boundary_error" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- A worker raising a BPMN error is business flow, not a failure: the error
+       boundary catches it and routes around. Anything not caught this way
+       raises an incident instead and the instance waits for an operator. -->
+  <bpmn:error id="err_declined" name="Card Declined" errorCode="CARD_DECLINED" />
+
+  <bpmn:process id="charge-with-fallback" name="Charge With Fallback" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="charge" />
+
+    <bpmn:serviceTask id="charge" name="Charge Card">
+      <bpmn:extensionElements>
+        <quantum:taskDefinition type="charge-card" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_charged</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f_charged" sourceRef="charge" targetRef="charged_end" />
+    <bpmn:endEvent id="charged_end" name="Charged">
+      <bpmn:incoming>f_charged</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- errorRef points at the <bpmn:error> above, and its errorCode is what
+         the worker raises. An error boundary is always interrupting. -->
+    <bpmn:boundaryEvent id="declined" name="Declined" cancelActivity="true" attachedToRef="charge">
+      <bpmn:outgoing>f_declined</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="err_declined" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="f_declined" sourceRef="declined" targetRef="invoice" />
+
+    <bpmn:userTask id="invoice" name="Raise Invoice">
+      <bpmn:incoming>f_declined</bpmn:incoming>
+      <bpmn:outgoing>f_invoiced</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="f_invoiced" sourceRef="invoice" targetRef="invoiced_end" />
+    <bpmn:endEvent id="invoiced_end" name="Invoiced">
+      <bpmn:incoming>f_invoiced</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

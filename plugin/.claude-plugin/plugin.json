@@ -1,0 +1,20 @@
+{
+  "name": "quantumbpm",
+  "displayName": "QuantumBPM: BPMN, DMN and FEEL",
+  "version": "1.0.0",
+  "description": "Model BPMN processes, DMN decisions and FEEL expressions for the QuantumBPM engine, verified with its validator, test runner and dry run, with a FEEL playground link for every snippet.",
+  "author": {
+    "name": "QuantumBPM",
+    "email": "support@quantumbpm.com",
+    "url": "https://quantumbpm.com"
+  },
+  "homepage": "https://quantumbpm.com",
+  "repository": "https://github.com/QuantumBPM/mcp-server",
+  "license": "MIT",
+  "keywords": ["bpmn", "dmn", "feel", "decision-tables", "business-rules", "workflow", "process-automation", "quantumbpm"],
+  "icon": "./logo.png",
+  "documentationUrl": "https://quantumbpm.com/docs",
+  "supportUrl": "https://github.com/QuantumBPM/mcp-server/issues",
+  "privacyPolicyUrl": "https://quantumbpm.com/docs/legal/privacy",
+  "termsOfServiceUrl": "https://quantumbpm.com/docs/legal/terms"
+}

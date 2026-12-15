@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             id="example_some_every"
+             name="Stock Checks"
+             namespace="https://quantumbpm.com/examples/some-every">
+  <itemDefinition id="tLine" name="tLine">
+    <itemComponent id="tLine_qty" name="qty"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tLine_stock" name="stock"><typeRef>number</typeRef></itemComponent>
+  </itemDefinition>
+  <itemDefinition id="tLines" name="tLines" isCollection="true">
+    <typeRef>tLine</typeRef>
+  </itemDefinition>
+
+  <inputData id="in_lines" name="lines">
+    <variable id="var_lines" name="lines" typeRef="tLines"/>
+  </inputData>
+
+  <decision id="d_bulk" name="HasBulkLine">
+    <variable id="var_bulk" name="HasBulkLine" typeRef="boolean"/>
+    <informationRequirement id="ir_bulk">
+      <requiredInput href="#in_lines"/>
+    </informationRequirement>
+    <some id="some_bulk" iteratorVariable="line">
+      <in>
+        <literalExpression id="le_some_in"><text>lines</text></literalExpression>
+      </in>
+      <satisfies>
+        <literalExpression id="le_some_sat"><text>line.qty &gt; 100</text></literalExpression>
+      </satisfies>
+    </some>
+  </decision>
+
+  <decision id="d_fulfillable" name="Fulfillable">
+    <variable id="var_fulfillable" name="Fulfillable" typeRef="boolean"/>
+    <informationRequirement id="ir_fulfillable">
+      <requiredInput href="#in_lines"/>
+    </informationRequirement>
+    <every id="every_stock" iteratorVariable="line">
+      <in>
+        <literalExpression id="le_every_in"><text>lines</text></literalExpression>
+      </in>
+      <satisfies>
+        <literalExpression id="le_every_sat"><text>line.stock &gt;= line.qty</text></literalExpression>
+      </satisfies>
+    </every>
+  </decision>
+</definitions>

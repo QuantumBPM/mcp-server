@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_user_task" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- Assignment fields take either a literal or an expression, and the "="
+       is the only thing that tells them apart. Nothing warns about a missing
+       one: the expression simply becomes a username nobody has. -->
+  <bpmn:process id="approve-request" name="Approve Request" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="approve" />
+
+    <bpmn:userTask id="approve" name="Approve Request">
+      <bpmn:extensionElements>
+        <!-- assignee is an expression, so it carries the "=" and resolves to
+             whoever the request names. candidateGroups is a literal list and
+             must not. -->
+        <quantum:assignmentDefinition assignee="=request.ownerId" candidateGroups="finance,operations" />
+        <!-- The due date is an expression returning a date and time. The
+             priority, from 0 to 100, ranks the tasklist. -->
+        <quantum:taskSchedule dueDate="=now() + duration(&quot;P2D&quot;)" />
+        <quantum:priorityDefinition priority="=if request.amount > 1000 then 80 else 50" />
+        <quantum:ioMapping>
+          <!-- A source is a FEEL expression, so a string inside it needs FEEL
+               quotes or it reads as a variable name. -->
+          <quantum:input source="=request.amount" target="amount" />
+          <quantum:input source="=&quot;PENDING&quot;" target="status" />
+          <quantum:output source="=approved" target="requestApproved" />
+        </quantum:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_approved</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="f_approved" sourceRef="approve" targetRef="approved_end" />
+
+    <bpmn:endEvent id="approved_end" name="Decided">
+      <bpmn:incoming>f_approved</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

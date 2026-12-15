@@ -1,0 +1,15 @@
+{
+  "name": "quantumbpm",
+  "description": "QuantumBPM skills for BPMN, DMN and FEEL.",
+  "owner": {
+    "name": "QuantumBPM",
+    "email": "support@quantumbpm.com"
+  },
+  "plugins": [
+    {
+      "name": "quantumbpm",
+      "source": "./plugin",
+      "description": "Model BPMN processes, DMN decisions and FEEL expressions for the QuantumBPM engine, verified with its validator, test runner and dry run, with a FEEL playground link for every snippet."
+    }
+  ]
+}

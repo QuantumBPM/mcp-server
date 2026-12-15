@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: loan-pricing-decision
+expected_outcome: |
+  loan-pricing.dmn is a DMN 1.5 model the QuantumBPM engine parses and evaluates without errors.
+  It splits the logic into decisions (eligibility, risk band, rate) with typed inputs and explicit
+  hit policies, returns approved, band and rate, and handles every boundary of the rules: age 20/21,
+  scores 579/580, 669/670, 739/740, term 60/61, and the 15 percent cap. Test cases cover those
+  boundaries.

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:quantum="http://quantumbpm.com/schema/quantum/bpmn/1.0" id="Definitions_message_correlation" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- A message reaches one waiting instance out of thousands by correlation,
+       never by instance id. The subscription's correlationKey is a FEEL
+       expression over the waiting instance's own variables. The publisher
+       sends the value it computes to. -->
+  <bpmn:message id="msg_payment" name="paymentReceived">
+    <bpmn:extensionElements>
+      <!-- A FEEL expression, marked with "=". orderId here is a process
+           variable, so the instance started with order "A-1" waits for "A-1". -->
+      <quantum:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+
+  <bpmn:process id="await-payment" name="Await Payment" isExecutable="true">
+    <bpmn:startEvent id="start">
+      <bpmn:outgoing>f_start</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="f_start" sourceRef="start" targetRef="await" />
+
+    <bpmn:intermediateCatchEvent id="await" name="Payment Received">
+      <bpmn:incoming>f_start</bpmn:incoming>
+      <bpmn:outgoing>f_paid</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="msg_payment" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="f_paid" sourceRef="await" targetRef="ship" />
+
+    <bpmn:serviceTask id="ship" name="Ship Order">
+      <bpmn:extensionElements>
+        <quantum:taskDefinition type="ship-order" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>f_paid</bpmn:incoming>
+      <bpmn:outgoing>f_shipped</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="f_shipped" sourceRef="ship" targetRef="shipped_end" />
+    <bpmn:endEvent id="shipped_end" name="Shipped">
+      <bpmn:incoming>f_shipped</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

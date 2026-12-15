@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             id="example_context"
+             name="Order Summary"
+             namespace="https://quantumbpm.com/examples/context">
+  <itemDefinition id="tSummary" name="tSummary">
+    <itemComponent id="tSummary_net" name="net"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tSummary_vat" name="vat"><typeRef>number</typeRef></itemComponent>
+    <itemComponent id="tSummary_gross" name="gross"><typeRef>number</typeRef></itemComponent>
+  </itemDefinition>
+
+  <inputData id="in_amount" name="amount">
+    <variable id="var_amount" name="amount" typeRef="number"/>
+  </inputData>
+
+  <decision id="d_summary" name="OrderSummary">
+    <variable id="var_summary" name="OrderSummary" typeRef="tSummary"/>
+    <informationRequirement id="ir_amount">
+      <requiredInput href="#in_amount"/>
+    </informationRequirement>
+    <context id="ctx_summary">
+      <contextEntry>
+        <variable id="ce_net" name="net" typeRef="number"/>
+        <literalExpression id="le_net"><text>amount</text></literalExpression>
+      </contextEntry>
+      <contextEntry>
+        <variable id="ce_vat" name="vat" typeRef="number"/>
+        <literalExpression id="le_vat"><text>net * 0.21</text></literalExpression>
+      </contextEntry>
+      <contextEntry>
+        <variable id="ce_gross" name="gross" typeRef="number"/>
+        <literalExpression id="le_gross"><text>net + vat</text></literalExpression>
+      </contextEntry>
+    </context>
+  </decision>
+</definitions>
